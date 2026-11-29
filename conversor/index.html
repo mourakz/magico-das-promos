@@ -104,14 +104,22 @@ function extractPrice(lines){
      else if(/\d+\s*x\s*(de\s*)?:?\s*$/.test(before) || /parcelas? de\s*$/.test(before)) kind='parcela';
      else if(/(cupo(m|ns)|desconto|economi[az]e?|cashback|acima de|compras? de|m[ií]nimo|frete)[^$\d]*$/.test(before) || /^\s*(de\s+)?(off|desconto|de cashback)/.test(after)) kind='desconto';
      else if(struck || /(^| )(de|era|antes|original|sem cupom|pre[cç]o normal|pre[cç]o cheio|custava)\s*:?\s*$/.test(before)) kind='antigo';
+     // Preço por unidade em kits: "(R$ 28 cada)", "R$ 28/un", "R$ 28 por unidade", "sai R$ 28 cada"
+     if(kind!=='antigo' && (/^\s*\)?\s*(cada|\/\s*un|\/\s*unid|por unidade|a unidade|cada um|cada uma|por par)/i.test(after) || /(cada|por unidade|unidade sai)\s*:?\s*$/.test(before))) kind='unidade';
      const suffix=after.match(/^\s*(no\s+pix|à\s+vista|a\s+vista|no\s+boleto)/i);
      items.push({numeric,kind,formatted:'R$ '+shown+(suffix?' '+suffix[1]:'')});
    }
  }
  for(const kinds of [['final'],['normal']]){
    const pool=items.filter(i=>kinds.includes(i.kind));
-   if(pool.length){pool.sort((x,y)=>x.numeric-y.numeric);return pool[0].formatted;}
+   if(pool.length){
+     pool.sort((x,y)=>x.numeric-y.numeric);
+     const unit=items.find(i=>i.kind==='unidade'&&i.numeric<pool[0].numeric);
+     return pool[0].formatted+(unit?' ('+unit.formatted+' cada)':'');
+   }
  }
+ const onlyUnit=items.filter(i=>i.kind==='unidade').sort((x,y)=>x.numeric-y.numeric)[0];
+ if(onlyUnit)return onlyUnit.formatted+' cada';
  return '';
 }
 // Encontra o PARCELAMENTO para manter na postagem, ex.: "10x de R$ 219,90 sem juros",
