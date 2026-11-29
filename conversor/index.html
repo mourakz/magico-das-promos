@@ -84,8 +84,10 @@ function extractCoupons(lines){
 const MONEY=/R\$\s*(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)/gi;
 function extractPrice(lines){
  const items=[];
- for(const line of lines){
+ for(let line of lines){
    if(/^https?:\/\//i.test(line))continue;
+   // "28 conto", "57 reais", "30 pila" contam como valor em R$.
+   line=line.replace(/(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)\s*(?:contos?|reais|pila)\b/gi,'R$ $1');
    let found=[...line.matchAll(MONEY)];
    if(!found.length){ // linha só com o número, ex.: "49,90" ou "49,90 no pix"
      const solo=cleanLine(line).match(/^(\d{1,3}(?:\.\d{3})+,\d{2}|\d+,\d{2})(?:\s*(?:no pix|à vista|a vista|no boleto))?$/i);
@@ -153,12 +155,15 @@ function convert(){
  // Não juntar descrição, chamada promocional ou especificações das linhas seguintes.
  let name='';
  for(const line of lines){
-   if(/^https?:\/\//i.test(line) || isPriceLine(line) || isPromoLine(line)) continue;
+   if(/https?:\/\//i.test(line) || isPriceLine(line) || isPromoLine(line)) continue;
    const candidate=cleanLine(line);
    if(!candidate || candidate.length<3) continue;
    // Evita transformar frases de propaganda em nome de produto.
    if(/[.!?]$/.test(candidate) && candidate.split(/\s+/).length>5) continue;
    if(/^(atenção|atencao|promoção|promocao|oferta|novidade|baixou|queima de estoque)\b/i.test(candidate)) continue;
+   // Frases de chamada com preço em gíria ou por unidade ("28 CONTO CADA REFLETOR") não são o nome.
+   if(/\b(contos?|reais|pila|cada)\b/i.test(candidate)) continue;
+   if(/^(achado|achadinho|link|olha|corre|gente|pre[cç]o|valor|de\s*:|por\s*:)/i.test(candidate)) continue;
    name=candidate;
    break;
  }
