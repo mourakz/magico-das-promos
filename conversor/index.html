@@ -44,36 +44,55 @@ function cleanLine(s){
 const COUPON_KEY=/(cupo(?:m|ns)|c[oó]digos?)/i;
 const NOT_CODE=new Set(['CUPOM','CUPONS','CODIGO','CÓDIGO','CODIGOS','CÓDIGOS','PROMOCIONAL','PROMOCIONAIS','DESCONTO','DESCONTOS','OFF','PIX','FRETE','GRATIS','GRÁTIS','LOJA','USE','USAR','APLIQUE','APLICAR','COM','DE','DA','DO','NO','NA','OS','AS','O','A','E','OU','MAIS','JUNTOS','JUNTO','AMBOS','DOIS','LINK','AQUI','APP','SITE','MOEDAS','RESGATE','ATIVE','PAGINA','PÁGINA','PRODUTO','VALOR','ACIMA','COMPRA','COMPRAS','PRIMEIRA','HOJE','SÓ','SO','REAIS','EXCLUSIVO','VÁLIDO','VALIDO','ATÉ','ATE','NOVOS','CLIENTES','ACUMULA','ACUMULE','COMBINA','COMBINE','COMBO','CUPOM1','CUPOM2','PROMO','OFERTA','CARRINHO','NO CARRINHO','TAMBÉM','TAMBEM','SEGUNDO','PRIMEIRO']);
 function extractCoupons(lines){
- const codes=[];
- const add=raw=>{
+ // Devolve {list:[{code,desc}], combine:bool}.
+ // combine = true SÓ quando a postagem diz que os cupons são usados juntos ("+", "juntos", "acumula", "combina").
+ // Sem isso, vários cupons são OPÇÕES (cada um para uma faixa de valor, loja etc.).
+ const list=[];
+ let combine=false;
+ const describe=(line,code)=>{
+   if(!/R\$|%|off|acima|m[ií]nimo|compras|frete|loja|primeira|app|novos/i.test(line))return '';
+   let d=line.replace(new RegExp(code.replace(/[-]/g,'\\-'),'i'),' ')
+     .replace(/https?:\/\/\S+/g,' ')
+     .replace(/\b(use|usar|aplique|aplicar|o|os|a)\b/gi,' ')
+     .replace(/\b(cupo(m|ns)|c[oó]digos?)\b(\s*\d+)?/gi,' ')
+     .replace(/[`*_~:|•·\-–—()\[\]]+/g,' ')
+     .replace(/[^\p{L}\p{N}$%,.\/ ]/gu,' ')
+     .replace(/\s+/g,' ').trim().replace(/^(de|com|e)\s+/i,'').replace(/[,.\s]+$/,'');
+   return d.length>=3 && d.length<=60 ? d : '';
+ };
+ const add=(raw,line)=>{
    const c=raw.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9_-]+$/g,'');
    if(c.length<3||c.length>25)return false;
    const up=c.toUpperCase();
    if(NOT_CODE.has(up))return false;
    if(/^\d+$/.test(c))return false;          // número solto (ex.: "20") não é cupom
    if(!/\d/.test(c) && c!==up)return false;  // palavra comum em minúsculas não é cupom
-   if(!codes.includes(up))codes.push(up);
+   if(list.some(x=>x.code===up))return true;
+   list.push({code:up,desc:describe(line,c)});
    return true;
  };
- const tokensOf=text=>text.replace(/https?:\/\/\S+/g,' ').replace(/R\$\s*\d[\d.,]*/gi,' ').replace(/\d+(?:[.,]\d+)?\s*%/g,' ').split(/[\s+,;/|&•·()\[\]"'“”]+/);
+ const tokensOf=text=>text.replace(/https?:\/\/\S+/g,' ').replace(/R\$\s*\d[\d.,]*/gi,' ').replace(/\d+(?:[.,]\d+)?\s*%/g,' ').split(/[\s+,;/|&•·()\[\]"'“”`*]+/);
+ const afterColon=t=>{const k=t.lastIndexOf(':');return k>=0?t.slice(k+1):t;};
  for(let i=0;i<lines.length;i++){
    const line=lines[i];
    if(/^https?:\/\//i.test(line))continue;
    const m=line.match(COUPON_KEY);
    if(!m)continue;
-   let rest=line.slice(m.index+m[0].length);
-   // Se houver ":" depois da palavra cupom, o código vem depois dele ("Cupom de R$ 20: ABC20").
-   const colon=rest.lastIndexOf(':');
-   if(colon>=0)rest=rest.slice(colon+1);
-   let found=false;
-   for(const tok of tokensOf(rest)) if(tok && add(tok)) found=true;
-   // Código sozinho na linha de baixo ("Cupom:" + "ABC10").
-   if(!found && i+1<lines.length){
-     const next=cleanLine(lines[i+1]);
-     if(next && !/\s/.test(next) && !/^https?:/i.test(next)) add(next);
+   if(/\+|\bjunt[oa]s?\b|acumul|combin|\bmais o cupom\b|\btamb[eé]m\b/i.test(line))combine=true;
+   const before=list.length;
+   for(const tok of tokensOf(afterColon(line.slice(m.index+m[0].length)))) if(tok) add(tok,line);
+   if(list.length>before)continue;
+   // Cabeçalho "Cupons:" com os códigos nas linhas de baixo.
+   for(let j=i+1;j<lines.length && j<=i+4;j++){
+     const nx=lines[j];
+     if(/https?:\/\//i.test(nx) || COUPON_KEY.test(nx))break;
+     const single=cleanLine(nx);
+     if(single && !/\s/.test(single)){ if(!add(single,nx))break; continue; }
+     if(nx.includes(':')){ let got=false; for(const tok of tokensOf(afterColon(nx))) if(tok && add(tok,nx)) got=true; if(!got)break; if(/\+|junt|acumul|combin/i.test(nx))combine=true; continue; }
+     break;
    }
  }
- return codes;
+ return {list,combine};
 }
 // Encontra o PREÇO FINAL da promoção. Cada valor em R$ é classificado pelo que vem antes dele:
 //  - final:   "com cupom R$", "fica R$", "sai por R$", "preço final R$"  (vence sempre)
@@ -174,8 +193,10 @@ function convert(){
  const installments=extractInstallments(lines);
  if(price)out.push('🔥 '+price+(installments?'\n💳 '+(/^em até/.test(installments)?'':'ou ')+installments:''));
  else if(installments)out.push('🔥 '+installments);
- if(coupons.length===1)out.push('🎟️ Aplique o cupom: '+coupons[0]);
- if(coupons.length>1)out.push('🎟️ Use os '+coupons.length+' cupons juntos: '+coupons.join(' + '));
+ const cl=coupons.list;
+ if(cl.length===1)out.push('🎟️ Aplique o cupom: '+cl[0].code+(cl[0].desc?' ('+cl[0].desc+')':''));
+ else if(cl.length>1 && coupons.combine)out.push('🎟️ Use os '+cl.length+' cupons juntos: '+cl.map(c=>c.code).join(' + '));
+ else if(cl.length>1)out.push('🎟️ Opções de cupom (use o que valer para a sua compra):\n'+cl.map(c=>'• '+c.code+(c.desc?' – '+c.desc:'')).join('\n'));
  if(urls.length)out.push('Compre aqui:\n'+urls[0]);
  out.push('⚠️ Oferta por tempo limitado. A compra pelo link gera comissão ao canal.');
  converted=out.join('\n\n');
