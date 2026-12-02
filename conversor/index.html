@@ -172,23 +172,38 @@ function convert(){
  const isPromoLine=s=>/(cupo(?:m|ns)|use o código|use o codigo|aplique|compre aqui|oferta por tempo|link na|frete grátis|frete gratis|desconto de|imperdível|imperdivel|aproveite|últimas unidades|ultimas unidades|corre que|só hoje|so hoje|%\\s*off)/i.test(s);
  // O nome do anúncio é a primeira linha que se parece com título de produto.
  // Não juntar descrição, chamada promocional ou especificações das linhas seguintes.
+ // NOME DO PRODUTO + FRASE CHAMATIVA.
+ // A frase chamativa ("BUGOU O PREÇO!", "28 CONTO CADA REFLETOR", "Corre que acaba hoje") que vem
+ // ANTES do nome é mantida no topo da postagem. O nome é a primeira linha com cara de produto.
+ const HOOK_WORDS=/\b(contos?|reais|pila|cada|pre[cç]os?|bugou|bug|hist[oó]ric[oa]|barat\w*|absurd\w*|imperd[ií]vel|corre|corram|aproveit\w*|garant\w*|desconto|off|baixou|caiu|despencou|queima|rel[aâ]mpago|oferta|promo\w*|achad\w*|olha|gente|socorro|surreal|insano|gra[cç]a|menor|melhor|nunca|vale|valendo|esgota\w*|acaba|hoje|agora|urgente|aten[cç][aã]o|novidade|chegou|voltou|mano|pessoal|alerta|pqp|meu deus|inacredit\w*|loucura)\b/i;
+ const isHook=c=>{
+   if(/[!?]\s*$/.test(c))return true;
+   if(HOOK_WORDS.test(c))return true;
+   const letters=c.replace(/[^\p{L}]/gu,'');
+   if(letters.length>=4 && letters===letters.toUpperCase() && !/\d/.test(c) && c.split(/\s+/).length<=7)return true; // TUDO EM MAIÚSCULAS, sem especificação
+   return false;
+ };
  let name='';
+ const hooks=[];
  for(const line of lines){
-   if(/https?:\/\//i.test(line) || isPriceLine(line) || isPromoLine(line)) continue;
+   if(/https?:\/\//i.test(line) || isPriceLine(line)) continue;
+   if(/cupo(m|ns)|c[oó]digo/i.test(line)) continue;
    const candidate=cleanLine(line);
    if(!candidate || candidate.length<3) continue;
-   // Evita transformar frases de propaganda em nome de produto.
-   if(/[.!?]$/.test(candidate) && candidate.split(/\s+/).length>5) continue;
-   if(/^(atenção|atencao|promoção|promocao|oferta|novidade|baixou|queima de estoque)\b/i.test(candidate)) continue;
-   // Frases de chamada com preço em gíria ou por unidade ("28 CONTO CADA REFLETOR") não são o nome.
-   if(/\b(contos?|reais|pila|cada)\b/i.test(candidate)) continue;
-   if(/^(achado|achadinho|link|olha|corre|gente|pre[cç]o|valor|de\s*:|por\s*:)/i.test(candidate)) continue;
+   if(/^(link|de\s*:|por\s*:|valor\s*:|pre[cç]o\s*:)/i.test(candidate)) continue;
+   if(isPromoLine(line) || isHook(candidate)){
+     if(hooks.length<2) hooks.push(line.trim());
+     continue;
+   }
    name=candidate;
    break;
  }
+ // Sem linha com cara de produto: usa a primeira frase como nome, para não perder o título.
+ if(!name && hooks.length){ name=cleanLine(hooks.shift()); }
  const price=extractPrice(lines);
  const coupons=extractCoupons(lines);
  const out=[];
+ if(hooks.length)out.push(hooks.join('\n'));
  if(name)out.push(name);
  const installments=extractInstallments(lines);
  if(price)out.push('🔥 '+price+(installments?'\n💳 '+(/^em até/.test(installments)?'':'ou ')+installments:''));
