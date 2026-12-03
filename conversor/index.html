@@ -206,12 +206,11 @@ function convert(){
  if(hooks.length)out.push(hooks.join('\n'));
  if(name)out.push(name);
  const installments=extractInstallments(lines);
- if(price)out.push('🔥 '+price+(installments?'\n💳 '+(/^em até/.test(installments)?'':'ou ')+installments:''));
+ if(price)out.push('🔥 '+price+(installments?' ('+installments.replace(/^em até /,'')+')':''));
  else if(installments)out.push('🔥 '+installments);
  const cl=coupons.list;
- if(cl.length===1)out.push('🎟️ Aplique o cupom: '+cl[0].code+(cl[0].desc?' ('+cl[0].desc+')':''));
- else if(cl.length>1 && coupons.combine)out.push('🎟️ Use os '+cl.length+' cupons juntos: '+cl.map(c=>c.code).join(' + '));
- else if(cl.length>1)out.push('🎟️ Opções de cupom (use o que valer para a sua compra):\n'+cl.map(c=>'• '+c.code+(c.desc?' – '+c.desc:'')).join('\n'));
+ // PADRÃO: um único formato, com todos os cupons separados por vírgula.
+ if(cl.length)out.push('🎟️ Aplique o cupom: '+cl.map(c=>c.code).join(', '));
  if(urls.length)out.push('Compre aqui:\n'+urls[0]);
  out.push('⚠️ Oferta por tempo limitado. A compra pelo link gera comissão ao canal.');
  converted=out.join('\n\n');
