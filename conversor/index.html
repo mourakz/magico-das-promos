@@ -184,22 +184,25 @@ function convert(){
    return false;
  };
  let name='';
- const hooks=[];
- for(const line of lines){
-   if(/https?:\/\//i.test(line) || isPriceLine(line)) continue;
-   if(/cupo(m|ns)|c[oó]digo/i.test(line)) continue;
-   const candidate=cleanLine(line);
-   if(!candidate || candidate.length<3) continue;
-   if(/^(link|de\s*:|por\s*:|valor\s*:|pre[cç]o\s*:)/i.test(candidate)) continue;
-   if(isPromoLine(line) || isHook(candidate)){
-     if(hooks.length<2) hooks.push(line.trim());
-     continue;
-   }
-   name=candidate;
-   break;
+ let hooks=[];
+ // Linhas de texto antes do PRIMEIRO preço: a frase de impacto vem em cima, o nome logo antes do preço.
+ const isPriceish=l=>isPriceLine(l) || /^\s*\W*\s*(de|por|pre[cç]o|valor)\s*:/i.test(l);
+ const firstPrice=lines.findIndex(isPriceish);
+ const texts=[];
+ for(const line of (firstPrice>=0?lines.slice(0,firstPrice):lines)){
+   if(/https?:\/\//i.test(line) || /cupo(m|ns)|c[oó]digo/i.test(line)) continue;
+   const c=cleanLine(line);
+   if(!c || c.length<3) continue;
+   texts.push({line:line.trim(),c});
  }
- // Sem linha com cara de produto: usa a primeira frase como nome, para não perder o título.
- if(!name && hooks.length){ name=cleanLine(hooks.shift()); }
+ if(texts.length){
+   // Nome = a última linha antes do preço que não parece frase de chamada (se todas parecerem, a última).
+   let k=-1;
+   for(let i=texts.length-1;i>=0;i--){ if(!isHook(texts[i].c)){k=i;break;} }
+   if(k<0)k=texts.length-1;
+   name=texts[k].c;
+   hooks=texts.slice(0,k).slice(-2).map(t=>t.line);
+ }
  const price=extractPrice(lines);
  const coupons=extractCoupons(lines);
  const out=[];
