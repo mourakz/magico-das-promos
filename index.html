@@ -4,6 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Abrindo grupo do WhatsApp</title>
+<!-- Meta Pixel (Pixel pagina MAGICO DAS PROMOS) -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1663941298618899');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" alt=""
+src="https://www.facebook.com/tr?id=1663941298618899&ev=PageView&noscript=1"/></noscript>
+<!-- Fim do Meta Pixel -->
 <script>
   // ===== LISTA DE GRUPOS =====
   // O site manda cada pessoa para o PRIMEIRO grupo da lista que não estiver marcado como cheio.
@@ -22,9 +38,19 @@
   for (var i = 0; i < GRUPOS.length; i++) {
     if (!GRUPOS[i].cheio) { destino = GRUPOS[i].link; break; }
   }
+  // Avisa a Meta que a pessoa está indo para o grupo (evento "Lead" + evento próprio "EntrouGrupo").
+  // O beacon por imagem garante o envio mesmo se a página sair antes do script do Pixel carregar.
+  function avisarMeta() {
+    try {
+      fbq('track', 'Lead', { content_name: 'Grupo WhatsApp' });
+      fbq('trackCustom', 'EntrouGrupo');
+    } catch (e) {}
+    try { new Image().src = 'https://www.facebook.com/tr?id=1663941298618899&ev=Lead&noscript=1'; } catch (e) {}
+  }
   window.setTimeout(function () {
-    window.location.replace(destino);
-  }, 1500);
+    avisarMeta();
+    window.setTimeout(function () { window.location.replace(destino); }, 400);
+  }, 800);
 </script>
 <style>
   * { box-sizing: border-box; }
@@ -39,7 +65,7 @@
 <body>
 <main>
   <p>Abrindo o grupo do WhatsApp</p>
-  <a class="button" id="entrar" href="https://chat.whatsapp.com/BqAWcSjAiXWLBhU2jXumZ5">Entrar no grupo</a>
+  <a class="button" id="entrar" onclick="avisarMeta()" href="https://chat.whatsapp.com/BqAWcSjAiXWLBhU2jXumZ5">Entrar no grupo</a>
 </main>
 <script>
   document.getElementById("entrar").href = destino;
