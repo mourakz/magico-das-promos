@@ -25,7 +25,18 @@ label{font-weight:700;display:block;margin-bottom:10px}textarea{width:100%;min-h
 <section class="panel">
 <label for="result">2. Sua postagem pronta</label>
 <div id="result" class="output" aria-live="polite">Sua postagem convertida aparecerá aqui.</div>
-<div class="actions"><button class="primary" id="telegram">📣 Postar no Telegram</button><button class="secondary" id="copy">📋 Copiar postagem</button></div><div class="hint">"Postar no Telegram" já copia a postagem: depois de enviar no canal, é só colar no WhatsApp.</div><div class="status" id="status"></div>
+<div class="actions"><button class="primary" id="telegram">📣 Postar no Telegram</button><button class="secondary" id="copy">📋 Copiar postagem</button></div><div class="hint">"Postar no Telegram" publica no canal e já deixa a postagem copiada: é só colar no WhatsApp.</div><div class="status" id="status"></div>
+</section>
+<section class="panel" id="cfgtg">
+<details><summary style="cursor:pointer;font-weight:800">⚙️ Configurar postagem direta no Telegram</summary>
+<div class="hint">Com isso, o botão "Postar no Telegram" publica direto no canal, sem abrir nenhuma aba. A chave fica salva só neste aparelho/navegador.</div>
+<label for="tgToken" style="margin-top:10px">Token do bot (do @BotFather)</label>
+<input id="tgToken" type="password" autocomplete="off" placeholder="123456789:AA..." style="width:100%;padding:12px;border-radius:10px;border:1px solid #294333;background:#0c1710;color:#edf5ef">
+<label for="tgCanal" style="margin-top:10px">Canal</label>
+<input id="tgCanal" type="text" value="@omagicodaspromos" style="width:100%;padding:12px;border-radius:10px;border:1px solid #294333;background:#0c1710;color:#edf5ef">
+<div class="actions"><button class="primary" id="tgSalvar">Salvar e testar</button><button class="secondary" id="tgApagar">Apagar chave</button></div>
+<div class="status" id="tgStatus"></div>
+</details>
 </section>
 <div class="footer">Mágico das PROMOS · Ferramenta de uso rápido</div>
 </main>
@@ -227,12 +238,33 @@ let clearAfterCopy=null;
 function clearFields(){if(clearAfterCopy){clearTimeout(clearAfterCopy);clearAfterCopy=null}$('source').value='';$('result').textContent='Sua postagem convertida aparecerá aqui.';converted='';$('status').textContent='Campos limpos. Pronto para a próxima promoção.';}
 $('source').addEventListener('input',()=>{if(clearAfterCopy){clearTimeout(clearAfterCopy);clearAfterCopy=null}});
 async function copiarTexto(txt){try{await navigator.clipboard.writeText(txt)}catch(e){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}}
+function tgCfg(){try{return{token:localStorage.getItem('tgToken')||'',canal:localStorage.getItem('tgCanal')||'@omagicodaspromos'}}catch(e){return{token:'',canal:'@omagicodaspromos'}}}
+async function tgEnviar(token,canal,texto){const r=await fetch('https://api.telegram.org/bot'+token+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:canal,text:texto})});const j=await r.json().catch(()=>({ok:false,description:'resposta inválida'}));if(!j.ok)throw new Error(j.description||('erro '+r.status));return j}
+function tgCompartilhar(texto){/* sem token: abre o Telegram na MESMA aba, sem criar abas novas */window.location.href='tg://msg?text='+encodeURIComponent(texto)}
+let tgEnviando=false;
 $('telegram').addEventListener('click',async()=>{if(!converted){$('status').textContent='Converta uma promoção antes de postar.';return}
- await copiarTexto(converted);
- $('status').textContent='Postagem copiada! Escolha o canal "O Mágico das Promos" no Telegram e envie. Depois é só colar no WhatsApp.';
- const web='https://t.me/share/url?url='+encodeURIComponent(converted);
- if(/Android|iPhone|iPad/i.test(navigator.userAgent)){window.location.href='tg://msg?text='+encodeURIComponent(converted);setTimeout(()=>{if(!document.hidden)window.location.href=web},1500)}
- else{window.open(web,'_blank')}
+ if(tgEnviando)return;
+ const texto=converted;await copiarTexto(texto);
+ const c=tgCfg();
+ if(!c.token){$('status').textContent='Postagem copiada. Abrindo o Telegram… (dica: configure a postagem direta lá embaixo pra não abrir nada)';tgCompartilhar(texto);return}
+ tgEnviando=true;$('telegram').disabled=true;$('status').textContent='Postando no canal…';
+ try{await tgEnviar(c.token,c.canal,texto);$('status').textContent='✅ Postado no Telegram! A postagem já está copiada: é só colar no WhatsApp.';if(clearAfterCopy)clearTimeout(clearAfterCopy);clearAfterCopy=setTimeout(clearFields,8000)}
+ catch(e){$('status').textContent='❌ Não consegui postar no canal ('+e.message+'). A postagem continua copiada. Confira o token/canal lá embaixo.'}
+ finally{tgEnviando=false;$('telegram').disabled=false}
 });
+(function(){const c=tgCfg();if(c.token)$('tgToken').value=c.token;$('tgCanal').value=c.canal;
+ $('tgSalvar').addEventListener('click',async()=>{const token=$('tgToken').value.trim(),canal=$('tgCanal').value.trim()||'@omagicodaspromos';
+  if(!/^\d+:[\w-]{20,}$/.test(token)){$('tgStatus').textContent='Esse token não parece certo. Ele tem o formato 123456789:AAxx… (copie inteiro do @BotFather).';return}
+  $('tgStatus').textContent='Testando…';
+  try{const r=await fetch('https://api.telegram.org/bot'+token+'/getChat?chat_id='+encodeURIComponent(canal));const j=await r.json();
+   if(!j.ok)throw new Error(j.description||'erro');
+   const m=await fetch('https://api.telegram.org/bot'+token+'/getMe').then(r=>r.json());
+   const adm=await fetch('https://api.telegram.org/bot'+token+'/getChatMember?chat_id='+encodeURIComponent(canal)+'&user_id='+m.result.id).then(r=>r.json());
+   if(!adm.ok||!(adm.result.status==='administrator'&&adm.result.can_post_messages!==false))throw new Error('o bot ainda não é administrador do canal com permissão de postar');
+   localStorage.setItem('tgToken',token);localStorage.setItem('tgCanal',canal);
+   $('tgStatus').textContent='✅ Tudo certo! Canal "'+(j.result.title||canal)+'" conectado. Agora é só usar o botão Postar no Telegram.'}
+  catch(e){$('tgStatus').textContent='❌ Não deu certo: '+e.message}});
+ $('tgApagar').addEventListener('click',()=>{try{localStorage.removeItem('tgToken')}catch(e){}$('tgToken').value='';$('tgStatus').textContent='Chave apagada deste aparelho.'});
+})();
 $('copy').addEventListener('click',async()=>{if(!converted){$('status').textContent='Converta uma promoção antes de copiar.';return}try{await navigator.clipboard.writeText(converted);$('status').textContent='Postagem copiada! Os campos serão limpos em 5 segundos.'}catch(e){const t=document.createElement('textarea');t.value=converted;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();$('status').textContent='Postagem copiada! Os campos serão limpos em 5 segundos.'}if(clearAfterCopy)clearTimeout(clearAfterCopy);clearAfterCopy=setTimeout(clearFields,5000)});
 </script></body></html>
