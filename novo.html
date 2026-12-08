@@ -73,7 +73,16 @@ src="https://www.facebook.com/tr?id=1663941298618899&ev=PageView&noscript=1"/></
   .marca-sub { font-size: 14px; color: #c7d4cb; margin: 0 0 16px; }
   h1 { font-size: 34px; line-height: 1.08; margin: 0 0 10px; font-weight: 900; }
   h1 span { color: #25D366; }
-  .sub { font-size: 18px; line-height: 1.4; color: #d6e2da; margin: 0 0 20px; }
+  .sub { font-size: 18px; line-height: 1.4; color: #d6e2da; margin: 0 0 14px; }
+  .lojas { overflow: hidden; margin: 0 -18px 22px; padding: 4px 0;
+           -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+                   mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+  .faixa { display: flex; gap: 12px; width: max-content; animation: rolar 18s linear infinite; }
+  .loja { display: inline-block; padding: 9px 18px; border-radius: 999px; font-size: 16px; font-weight: 900; white-space: nowrap; }
+  .loja.ml  { background: #FFE600; color: #2D3277; }
+  .loja.amz { background: #232F3E; color: #fff; border-bottom: 3px solid #FF9900; }
+  .loja.shp { background: #EE4D2D; color: #fff; }
+  .loja.mgl { background: #0086FF; color: #fff; }
   .botao { display: block; width: 100%; padding: 19px 16px; border-radius: 14px; background: #25D366; color: #062b14;
            font-size: 19px; font-weight: 900; text-decoration: none; white-space: nowrap; box-shadow: 0 6px 22px rgba(37,211,102,.35); }
   .botao:active { transform: scale(.98); }
@@ -98,6 +107,18 @@ src="https://www.facebook.com/tr?id=1663941298618899&ev=PageView&noscript=1"/></
   <h1>Pare de pagar caro.<br><span>Entre no grupo grátis.</span></h1>
   <p class="sub">Ofertas e cupons reais da Shopee, Amazon, Magalu e Mercado Livre, todo dia no seu WhatsApp.</p>
 
+  <div class="lojas" aria-label="Lojas: Mercado Livre, Amazon, Shopee e Magalu">
+    <div class="faixa">
+        <span class="loja ml">Mercado Livre</span>
+        <span class="loja amz">Amazon</span>
+        <span class="loja shp">Shopee</span>
+        <span class="loja mgl">Magalu</span>
+        <span aria-hidden="true" class="loja ml">Mercado Livre</span>
+        <span aria-hidden="true" class="loja amz">Amazon</span>
+        <span aria-hidden="true" class="loja shp">Shopee</span>
+        <span aria-hidden="true" class="loja mgl">Magalu</span>
+    </div>
+  </div>
   <a class="botao" href="https://chat.whatsapp.com/BqAWcSjAiXWLBhU2jXumZ5" onclick="return entrar(event)">ENTRAR NO GRUPO GRÁTIS 👉</a>
   <p class="prova">👥 <b>Mais de 1.700 pessoas</b> já economizando com a gente</p>
 
