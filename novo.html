@@ -64,6 +64,19 @@ src="https://www.facebook.com/tr?id=1663941298618899&ev=PageView&noscript=1"/></
     }, 300);
     return false;
   }
+  function entrarTelegram(ev) {
+    if (ev) ev.preventDefault();
+    try { fbq('track', 'Lead', { content_name: 'Canal Telegram' }); fbq('trackCustom', 'EntrouTelegram'); } catch (e) {}
+    window.setTimeout(function () {
+      if (celular && navegadorInterno) {
+        window.location.href = 'tg://resolve?domain=omagicodaspromos';
+        window.setTimeout(function () { if (!document.hidden) window.location.href = RESERVA; }, 1500);
+      } else {
+        window.location.href = RESERVA;
+      }
+    }, 300);
+    return false;
+  }
 </script>
 <style>
   * { box-sizing: border-box; }
@@ -97,6 +110,7 @@ src="https://www.facebook.com/tr?id=1663941298618899&ev=PageView&noscript=1"/></
   .passos { text-align: left; background: #141b16; border: 1px solid #23302740; border-radius: 14px; padding: 14px 16px; margin: 26px 0 22px; }
   .passos p { margin: 8px 0; font-size: 16px; line-height: 1.35; }
   .passos b { color: #25D366; }
+  .tg { display: block; margin: 14px auto 0; padding: 13px 16px; border-radius: 14px; border: 2px solid #2AABEE; color: #2AABEE; font-size: 16px; font-weight: 800; text-decoration: none; }
   .garantias { font-size: 13px; color: #9fb3a5; margin: 14px 0 0; line-height: 1.6; }
 </style>
 </head>
@@ -143,6 +157,7 @@ src="https://www.facebook.com/tr?id=1663941298618899&ev=PageView&noscript=1"/></
   </div>
 
   <a class="botao" href="https://chat.whatsapp.com/BqAWcSjAiXWLBhU2jXumZ5" onclick="return entrar(event)">QUERO ECONOMIZAR 👉</a>
+  <a class="tg" href="https://t.me/omagicodaspromos" onclick="return entrarTelegram(event)">✈️ Prefere Telegram? Entre no canal</a>
   <p class="garantias">✅ 100% grátis &nbsp;·&nbsp; ✅ Sem spam &nbsp;·&nbsp; ✅ Saia quando quiser</p>
 </main>
 <script>
