@@ -80,8 +80,11 @@ src="https://www.facebook.com/tr?id=1663941298618899&ev=PageView&noscript=1"/></
   .prova { margin: 14px 0 0; font-size: 15px; color: #c7d4cb; }
   .prova b { color: #fff; }
   h2 { font-size: 20px; margin: 30px 0 12px; }
-  .prints { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; margin: 0 -18px; padding-left: 18px; padding-right: 18px; }
-  .prints img { height: 330px; width: auto; border-radius: 12px; scroll-snap-align: center; flex: 0 0 auto; }
+  .prints { overflow: hidden; margin: 0 -18px; padding: 4px 0 10px; }
+  .trilho { display: flex; gap: 12px; width: max-content; animation: rolar 36s linear infinite; }
+  .trilho img { height: 330px; width: auto; border-radius: 12px; flex: 0 0 auto; }
+  .prints:active .trilho { animation-play-state: paused; }
+  @keyframes rolar { from { transform: translateX(0); } to { transform: translateX(calc(-50% - 6px)); } }
   .passos { text-align: left; background: #141b16; border: 1px solid #23302740; border-radius: 14px; padding: 14px 16px; margin: 26px 0 22px; }
   .passos p { margin: 8px 0; font-size: 16px; line-height: 1.35; }
   .passos b { color: #25D366; }
@@ -100,10 +103,16 @@ src="https://www.facebook.com/tr?id=1663941298618899&ev=PageView&noscript=1"/></
 
   <h2>Olha o que rolou no grupo 👇</h2>
   <div class="prints">
-    <img src="img/oferta-cupom.jpg" alt="Cupom de R$ 1.200 OFF no Mercado Livre enviado no grupo">
-    <img src="img/oferta-iphone.jpg" alt="iPhone 15 por R$ 2.910 com cupom">
-    <img src="img/oferta-s26.jpg" alt="Galaxy S26+ com fone por R$ 3.275 com cupom">
-    <img src="img/oferta-tv.jpg" alt="Smart TV LG 75 polegadas por R$ 3.707 com cupom">
+    <div class="trilho">
+      <img src="img/oferta-iphone.jpg" alt="iPhone 15 por R$ 2.910 com cupom">
+      <img src="img/oferta-tv.jpg" alt="Smart TV LG 75 polegadas por R$ 3.707 com cupom">
+      <img src="img/oferta-cupom.jpg" alt="Cupom de R$ 1.200 OFF no Mercado Livre">
+      <img src="img/oferta-s26.jpg" alt="Galaxy S26+ com fone por R$ 3.275 com cupom">
+      <img src="img/oferta-iphone.jpg" aria-hidden="true" alt="iPhone 15 por R$ 2.910 com cupom">
+      <img src="img/oferta-tv.jpg" aria-hidden="true" alt="Smart TV LG 75 polegadas por R$ 3.707 com cupom">
+      <img src="img/oferta-cupom.jpg" aria-hidden="true" alt="Cupom de R$ 1.200 OFF no Mercado Livre">
+      <img src="img/oferta-s26.jpg" aria-hidden="true" alt="Galaxy S26+ com fone por R$ 3.275 com cupom">
+    </div>
   </div>
 
   <div class="passos">
