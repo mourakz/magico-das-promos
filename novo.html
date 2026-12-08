@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O Mágico das PROMOS · Grupo de ofertas grátis</title>
+<meta name="description" content="Ofertas e cupons reais todo dia no WhatsApp. Grátis.">
+<!-- Meta Pixel (Pixel pagina MAGICO DAS PROMOS) -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1663941298618899');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" alt=""
+src="https://www.facebook.com/tr?id=1663941298618899&ev=PageView&noscript=1"/></noscript>
+<!-- Fim do Meta Pixel -->
+<script>
+  // ===== LISTA DE GRUPOS =====
+  // O site manda cada pessoa para o PRIMEIRO grupo da lista que não estiver marcado como cheio.
+  // Quando um grupo lotar, troque "cheio: false" por "cheio: true" nele.
+  var GRUPOS = [
+    { nome: "Grupo 1", link: "https://chat.whatsapp.com/BqAWcSjAiXWLBhU2jXumZ5", cheio: false },
+    { nome: "Grupo 2", link: "https://chat.whatsapp.com/CtfMNqj08bf3XSw0PxWCRb", cheio: false },
+    { nome: "Grupo 3", link: "https://chat.whatsapp.com/Ey9mgq9JkBmKuTIojbCUEQ", cheio: false }
+  ];
+  var RESERVA = "https://t.me/omagicodaspromos";
+  // ===========================
+  var destino = RESERVA;
+  for (var i = 0; i < GRUPOS.length; i++) {
+    if (!GRUPOS[i].cheio) { destino = GRUPOS[i].link; break; }
+  }
+  var codigo = destino.indexOf('chat.whatsapp.com/') > -1 ? destino.split('chat.whatsapp.com/')[1] : '';
+  var ua = navigator.userAgent || '';
+  var navegadorInterno = /FBAN|FBAV|FB_IAB|Instagram|Messenger/i.test(ua);
+  var celular = /Android|iPhone|iPad/i.test(ua);
+
+  // Só conta como "Lead" quando a pessoa TOCA no botão: é quem decidiu entrar de verdade.
+  function avisarMeta() {
+    try {
+      fbq('track', 'Lead', { content_name: 'Grupo WhatsApp' });
+      fbq('trackCustom', 'EntrouGrupo');
+    } catch (e) {}
+    try { new Image().src = 'https://www.facebook.com/tr?id=1663941298618899&ev=Lead&noscript=1'; } catch (e) {}
+  }
+  function entrar(ev) {
+    if (ev) ev.preventDefault();
+    avisarMeta();
+    window.setTimeout(function () {
+      // Dentro do Facebook/Instagram o link normal costuma parar na página web do WhatsApp,
+      // então tentamos abrir direto no app e, se não abrir, caímos no link normal.
+      if (codigo && celular && navegadorInterno) {
+        window.location.href = 'whatsapp://chat?code=' + codigo;
+        window.setTimeout(function () { if (!document.hidden) window.location.href = destino; }, 1500);
+      } else {
+        window.location.href = destino;
+      }
+    }, 300);
+    return false;
+  }
+</script>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #0b0f0c; color: #fff; font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  main { max-width: 480px; margin: 0 auto; padding: 22px 18px 40px; text-align: center; }
+  .marca { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: #9fb3a5; margin: 4px 0 14px; }
+  h1 { font-size: 34px; line-height: 1.08; margin: 0 0 10px; font-weight: 900; }
+  h1 span { color: #25D366; }
+  .sub { font-size: 18px; line-height: 1.4; color: #d6e2da; margin: 0 0 20px; }
+  .botao { display: block; width: 100%; padding: 19px 16px; border-radius: 14px; background: #25D366; color: #062b14;
+           font-size: 21px; font-weight: 900; text-decoration: none; box-shadow: 0 6px 22px rgba(37,211,102,.35); }
+  .botao:active { transform: scale(.98); }
+  .prova { margin: 14px 0 0; font-size: 15px; color: #c7d4cb; }
+  .prova b { color: #fff; }
+  h2 { font-size: 20px; margin: 30px 0 12px; }
+  .prints { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; margin: 0 -18px; padding-left: 18px; padding-right: 18px; }
+  .prints img { height: 330px; width: auto; border-radius: 12px; scroll-snap-align: center; flex: 0 0 auto; }
+  .passos { text-align: left; background: #141b16; border: 1px solid #23302740; border-radius: 14px; padding: 14px 16px; margin: 26px 0 22px; }
+  .passos p { margin: 8px 0; font-size: 16px; line-height: 1.35; }
+  .passos b { color: #25D366; }
+  .garantias { font-size: 14px; color: #9fb3a5; margin: 14px 0 0; line-height: 1.6; }
+</style>
+</head>
+<body>
+<main>
+  <p class="marca">🎩 O Mágico das PROMOS</p>
+  <h1>Pare de pagar caro.<br><span>Entre no grupo grátis.</span></h1>
+  <p class="sub">Ofertas e cupons reais da Shopee, Amazon, Magalu e Mercado Livre, todo dia no seu WhatsApp.</p>
+
+  <a class="botao" href="https://chat.whatsapp.com/BqAWcSjAiXWLBhU2jXumZ5" onclick="return entrar(event)">ENTRAR NO GRUPO GRÁTIS 👉</a>
+  <p class="prova">👥 <b>Mais de 1.700 pessoas</b> já economizando com a gente</p>
+
+  <h2>Olha o que rolou no grupo 👇</h2>
+  <div class="prints">
+    <img src="img/oferta-cupom.jpg" alt="Cupom de R$ 1.200 OFF no Mercado Livre enviado no grupo">
+    <img src="img/oferta-iphone.jpg" alt="iPhone 15 por R$ 2.910 com cupom">
+    <img src="img/oferta-s26.jpg" alt="Galaxy S26+ com fone por R$ 3.275 com cupom">
+    <img src="img/oferta-tv.jpg" alt="Smart TV LG 75 polegadas por R$ 3.707 com cupom">
+  </div>
+
+  <div class="passos">
+    <p><b>1.</b> Toque no botão verde</p>
+    <p><b>2.</b> O WhatsApp abre sozinho</p>
+    <p><b>3.</b> Toque em <b>"Entrar na conversa"</b>. Pronto!</p>
+  </div>
+
+  <a class="botao" href="https://chat.whatsapp.com/BqAWcSjAiXWLBhU2jXumZ5" onclick="return entrar(event)">QUERO ECONOMIZAR 👉</a>
+  <p class="garantias">✅ 100% grátis &nbsp;·&nbsp; ✅ Sem spam &nbsp;·&nbsp; ✅ Saia quando quiser</p>
+</main>
+<script>
+  var botoes = document.querySelectorAll('.botao');
+  for (var j = 0; j < botoes.length; j++) botoes[j].href = destino;
+</script>
+</body>
+</html>
