@@ -38,14 +38,14 @@ src="https://www.facebook.com/tr?id=1663941298618899&ev=PageView&noscript=1"/></
   for (var i = 0; i < GRUPOS.length; i++) {
     if (!GRUPOS[i].cheio) { destino = GRUPOS[i].link; break; }
   }
-  // Avisa a Meta que a pessoa está indo para o grupo (evento "Lead" + evento próprio "EntrouGrupo").
+  // Avisa a Meta que a página de redirecionamento abriu (evento próprio "EntrouGrupo").
+  // O evento "Lead" fica reservado para quem APERTA o botão na página novo.html (sinal limpo para otimizar campanha).
   // O beacon por imagem garante o envio mesmo se a página sair antes do script do Pixel carregar.
   function avisarMeta() {
     try {
-      fbq('track', 'Lead', { content_name: 'Grupo WhatsApp' });
       fbq('trackCustom', 'EntrouGrupo');
     } catch (e) {}
-    try { new Image().src = 'https://www.facebook.com/tr?id=1663941298618899&ev=Lead&noscript=1'; } catch (e) {}
+    try { new Image().src = 'https://www.facebook.com/tr?id=1663941298618899&ev=EntrouGrupo&noscript=1'; } catch (e) {}
   }
   // Código do convite (parte final do link) para abrir direto no app do WhatsApp.
   var codigo = destino.indexOf('chat.whatsapp.com/') > -1 ? destino.split('chat.whatsapp.com/')[1] : '';
