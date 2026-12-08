@@ -25,7 +25,7 @@ label{font-weight:700;display:block;margin-bottom:10px}textarea{width:100%;min-h
 <section class="panel">
 <label for="result">2. Sua postagem pronta</label>
 <div id="result" class="output" aria-live="polite">Sua postagem convertida aparecerá aqui.</div>
-<div class="actions"><button class="secondary" id="copy">📋 Copiar postagem</button></div><div class="status" id="status"></div>
+<div class="actions"><button class="primary" id="telegram">📣 Postar no Telegram</button><button class="secondary" id="copy">📋 Copiar postagem</button></div><div class="hint">"Postar no Telegram" já copia a postagem: depois de enviar no canal, é só colar no WhatsApp.</div><div class="status" id="status"></div>
 </section>
 <div class="footer">Mágico das PROMOS · Ferramenta de uso rápido</div>
 </main>
@@ -226,5 +226,13 @@ $('clear').addEventListener('click',()=>{$('source').value='';$('result').textCo
 let clearAfterCopy=null;
 function clearFields(){if(clearAfterCopy){clearTimeout(clearAfterCopy);clearAfterCopy=null}$('source').value='';$('result').textContent='Sua postagem convertida aparecerá aqui.';converted='';$('status').textContent='Campos limpos. Pronto para a próxima promoção.';}
 $('source').addEventListener('input',()=>{if(clearAfterCopy){clearTimeout(clearAfterCopy);clearAfterCopy=null}});
+async function copiarTexto(txt){try{await navigator.clipboard.writeText(txt)}catch(e){const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}}
+$('telegram').addEventListener('click',async()=>{if(!converted){$('status').textContent='Converta uma promoção antes de postar.';return}
+ await copiarTexto(converted);
+ $('status').textContent='Postagem copiada! Escolha o canal "O Mágico das Promos" no Telegram e envie. Depois é só colar no WhatsApp.';
+ const web='https://t.me/share/url?url='+encodeURIComponent(converted);
+ if(/Android|iPhone|iPad/i.test(navigator.userAgent)){window.location.href='tg://msg?text='+encodeURIComponent(converted);setTimeout(()=>{if(!document.hidden)window.location.href=web},1500)}
+ else{window.open(web,'_blank')}
+});
 $('copy').addEventListener('click',async()=>{if(!converted){$('status').textContent='Converta uma promoção antes de copiar.';return}try{await navigator.clipboard.writeText(converted);$('status').textContent='Postagem copiada! Os campos serão limpos em 5 segundos.'}catch(e){const t=document.createElement('textarea');t.value=converted;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();$('status').textContent='Postagem copiada! Os campos serão limpos em 5 segundos.'}if(clearAfterCopy)clearTimeout(clearAfterCopy);clearAfterCopy=setTimeout(clearFields,5000)});
 </script></body></html>
