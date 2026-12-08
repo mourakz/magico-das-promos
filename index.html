@@ -47,9 +47,26 @@ src="https://www.facebook.com/tr?id=1663941298618899&ev=PageView&noscript=1"/></
     } catch (e) {}
     try { new Image().src = 'https://www.facebook.com/tr?id=1663941298618899&ev=Lead&noscript=1'; } catch (e) {}
   }
+  // Código do convite (parte final do link) para abrir direto no app do WhatsApp.
+  var codigo = destino.indexOf('chat.whatsapp.com/') > -1 ? destino.split('chat.whatsapp.com/')[1] : '';
+  var ua = navigator.userAgent || '';
+  var navegadorInterno = /FBAN|FBAV|FB_IAB|Instagram|Messenger/i.test(ua);
+  var celular = /Android|iPhone|iPad/i.test(ua);
+  function abrirGrupo() {
+    // Dentro do Facebook/Instagram o link normal costuma parar na página web do WhatsApp.
+    // Então tentamos abrir direto no app e, se não abrir, caímos no link normal.
+    if (codigo && celular && navegadorInterno) {
+      window.location.href = 'whatsapp://chat?code=' + codigo;
+      window.setTimeout(function () {
+        if (!document.hidden) window.location.href = destino;
+      }, 1500);
+    } else {
+      window.location.replace(destino);
+    }
+  }
   window.setTimeout(function () {
     avisarMeta();
-    window.setTimeout(function () { window.location.replace(destino); }, 400);
+    window.setTimeout(abrirGrupo, 400);
   }, 800);
 </script>
 <style>
@@ -60,12 +77,15 @@ src="https://www.facebook.com/tr?id=1663941298618899&ev=PageView&noscript=1"/></
   p { margin: 0; font-size: 20px; line-height: 1.4; }
   .button { display: inline-block; padding: 14px 28px; border-radius: 8px; background: #25D366; color: #fff; font-size: 16px; font-weight: 700; text-decoration: none; }
   .button:hover { background: #1fbd5b; }
+  .button { font-size: 20px; padding: 18px 36px; }
+  .dica { font-size: 15px; color: #bbb; max-width: 320px; }
 </style>
 </head>
 <body>
 <main>
-  <p>Abrindo o grupo do WhatsApp</p>
+  <p>Abrindo o grupo do WhatsApp…</p>
   <a class="button" id="entrar" onclick="avisarMeta()" href="https://chat.whatsapp.com/BqAWcSjAiXWLBhU2jXumZ5">Entrar no grupo</a>
+  <p class="dica">Se o WhatsApp não abrir sozinho, toque no botão verde.<br>Lá dentro, toque em <b>"Entrar na conversa"</b>. É grátis.</p>
 </main>
 <script>
   document.getElementById("entrar").href = destino;
