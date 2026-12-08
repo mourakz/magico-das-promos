@@ -228,7 +228,10 @@ function convert(){
  else if(installments)out.push('🔥 '+installments);
  const cl=coupons.list;
  // PADRÃO: um único formato, com todos os cupons separados por vírgula.
- if(cl.length)out.push('🎟️ Aplique o cupom: '+cl.map(c=>c.code).join(', '));
+ // Cupons diferentes: separados por vírgula (a pessoa escolhe um).
+ // Só manda JUNTAR quando a promoção original manda usar juntos ("+", "juntos", "acumula", "combina").
+ if(cl.length>1 && coupons.combine)out.push('🎟️ Aplique os cupons juntos: '+cl.map(c=>c.code).join(' + '));
+ else if(cl.length)out.push('🎟️ Aplique o cupom: '+cl.map(c=>c.code).join(', '));
  if(urls.length)out.push('Compre aqui: '+urls[0]);
  out.push('⚠️ Oferta por tempo limitado. A compra pelo link gera comissão ao canal.');
  converted=out.join('\n\n');
