@@ -31,6 +31,9 @@ src="https://www.facebook.com/tr?id=1663941298618899&ev=PageView&noscript=1"/></
     { nome: "Grupo 3", link: "https://chat.whatsapp.com/Ey9mgq9JkBmKuTIojbCUEQ", cheio: false }
   ];
   var RESERVA = "https://t.me/omagicodaspromos";
+  // WhatsApp fora do ar? Deixe true: todos os botões levam ao Telegram e aparece o aviso.
+  // Quando o WhatsApp voltar, troque para false e tudo volta ao normal.
+  var WHATSAPP_PAUSADO = true;
   // ===========================
   var destino = RESERVA;
   for (var i = 0; i < GRUPOS.length; i++) {
@@ -50,6 +53,7 @@ src="https://www.facebook.com/tr?id=1663941298618899&ev=PageView&noscript=1"/></
     try { new Image().src = 'https://www.facebook.com/tr?id=1663941298618899&ev=Lead&noscript=1'; } catch (e) {}
   }
   function entrar(ev) {
+    if (WHATSAPP_PAUSADO) return entrarTelegram(ev);
     if (ev) ev.preventDefault();
     avisarMeta();
     window.setTimeout(function () {
@@ -116,11 +120,18 @@ src="https://www.facebook.com/tr?id=1663941298618899&ev=PageView&noscript=1"/></
   .passos p { margin: 8px 0; font-size: 16px; line-height: 1.35; }
   .passos b { color: #25D366; }
   .tg { display: block; margin: 14px auto 0; padding: 13px 16px; border-radius: 14px; border: 2px solid #2AABEE; color: #2AABEE; font-size: 16px; font-weight: 800; text-decoration: none; }
+  .aviso { display: none; background: #3a2a00; border: 2px solid #FFD400; color: #fff; border-radius: 12px;
+           padding: 12px 14px; margin: 0 0 16px; font-size: 16px; line-height: 1.4; font-weight: 700; }
+  body.pausado .aviso { display: block; }
+  body.pausado .botao { background: #2AABEE; color: #fff; box-shadow: 0 6px 22px rgba(42,171,238,.35); }
+  body.pausado h1 span, body.pausado .passos b { color: #2AABEE; }
+  body.pausado .tg { display: none; }
   .garantias { font-size: 13px; color: #9fb3a5; margin: 14px 0 0; line-height: 1.6; }
 </style>
 </head>
 <body>
 <main>
+  <p class="aviso">⚠️ Nosso WhatsApp está temporariamente desativado e volta em até 24 horas.<br>Enquanto isso, as ofertas continuam no nosso <b>Telegram</b> 👇</p>
   <p class="marca">🎩 O Mágico das PROMOS</p>
   <p class="marca-sub">Grupo de ofertas no WhatsApp</p>
   <h1>Pare de pagar caro.<br><span>Entre no grupo grátis.</span></h1>
@@ -171,6 +182,19 @@ src="https://www.facebook.com/tr?id=1663941298618899&ev=PageView&noscript=1"/></
 <script>
   var botoes = document.querySelectorAll('.botao');
   for (var j = 0; j < botoes.length; j++) botoes[j].href = destino;
+  if (WHATSAPP_PAUSADO) {
+    document.body.classList.add('pausado');
+    document.querySelector('.marca-sub').textContent = 'Canal de ofertas no Telegram';
+    document.querySelector('h1 span').textContent = 'Entre no canal grátis.';
+    document.querySelector('.sub').textContent = 'Ofertas e cupons reais da Shopee, Amazon, Magalu e Mercado Livre, todo dia no Telegram.';
+    botoes[0].textContent = 'ENTRAR NO TELEGRAM GRÁTIS 👉';
+    if (botoes[1]) botoes[1].textContent = 'QUERO ECONOMIZAR 👉';
+    for (var k = 0; k < botoes.length; k++) botoes[k].href = RESERVA;
+    var passos = document.querySelectorAll('.passos p');
+    passos[0].innerHTML = '<b>1.</b> Toque no botão azul';
+    passos[1].innerHTML = '<b>2.</b> O Telegram abre sozinho';
+    passos[2].innerHTML = '<b>3.</b> Toque em <b>"Entrar"</b>. Pronto!';
+  }
 </script>
 </body>
 </html>
