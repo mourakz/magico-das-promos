@@ -126,6 +126,7 @@ src="https://www.facebook.com/tr?id=1663941298618899&ev=PageView&noscript=1"/></
   body.pausado .botao { background: #2AABEE; color: #fff; box-shadow: 0 6px 22px rgba(42,171,238,.35); }
   body.pausado h1 span, body.pausado .passos b { color: #2AABEE; }
   body.pausado .tg { display: none; }
+  body.so-telegram .aviso { display: none; }
   .garantias { font-size: 13px; color: #9fb3a5; margin: 14px 0 0; line-height: 1.6; }
 </style>
 </head>
@@ -184,6 +185,9 @@ src="https://www.facebook.com/tr?id=1663941298618899&ev=PageView&noscript=1"/></
   for (var j = 0; j < botoes.length; j++) botoes[j].href = destino;
   if (WHATSAPP_PAUSADO) {
     document.body.classList.add('pausado');
+    document.body.classList.add('so-telegram');
+    document.title = 'O Mágico das PROMOS · Canal de ofertas grátis no Telegram';
+    var h2 = document.querySelector('h2'); if (h2) h2.textContent = 'Olha o que rolou no canal 👇';
     document.querySelector('.marca-sub').textContent = 'Canal de ofertas no Telegram';
     document.querySelector('h1 span').textContent = 'Entre no canal grátis.';
     document.querySelector('.sub').textContent = 'Ofertas e cupons reais do Mercado Livre, Shopee, Amazon e Magalu, todo dia no Telegram.';
